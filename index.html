@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulador Imóveis Novos SP - MCMV & HIS/HMP</title>
+  <title>Simulador Imóveis Novos SP - MCMV & HIS/HMP (2026/2027)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -15,12 +15,15 @@
   <!-- Header -->
   <header class="bg-gradient-to-r from-blue-800 to-indigo-900 text-white py-8 px-4 shadow-lg mb-8">
     <div class="max-w-4xl mx-auto text-center">
+      <div class="inline-block bg-blue-700/60 border border-blue-500/40 text-blue-100 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+        Baseado no Decreto Municipal 64.895/2026 & 64.244/2025 (Pronto para 2027)
+      </div>
       <h1 class="text-3xl font-extrabold md:text-4xl tracking-tight mb-2 flex items-center justify-center gap-2">
         <i data-lucide="building-2" class="w-8 h-8 text-emerald-400"></i>
         Simulador Imóveis Novos — São Paulo/SP
       </h1>
       <p class="text-blue-100 text-sm md:text-base">
-        Cálculo de Financiamento Caixa, Subsídio MCMV, Cota de Entrada e Enquadramento HIS/HMP
+        Financiamento Caixa, Subsídio MCMV, Cota de Entrada e Enquadramento HIS/HMP/R2V
       </p>
     </div>
   </header>
@@ -71,32 +74,48 @@
             </div>
           </div>
 
-          <div>
-            <label for="idade" class="block text-sm font-semibold text-slate-700 mb-1">
-              Idade do Comprador
-            </label>
-            <input 
-              type="number" 
-              id="idade" 
-              placeholder="Ex: 33 (ref 31/12/1990)" 
-              min="18" 
-              max="80"
-              required
-              class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-900 font-semibold"
-            />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="idade" class="block text-sm font-semibold text-slate-700 mb-1">
+                Idade do Comprador
+              </label>
+              <input 
+                type="number" 
+                id="idade" 
+                placeholder="Ex: 33" 
+                min="18" 
+                max="80"
+                required
+                class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-900 font-semibold"
+              />
+            </div>
+
+            <div>
+              <label for="moradores" class="block text-sm font-semibold text-slate-700 mb-1" title="Usado para calcular a renda per capita (HIS/HMP)">
+                Nº Moradores
+              </label>
+              <input 
+                type="number" 
+                id="moradores" 
+                value="1" 
+                min="1" 
+                max="20"
+                class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-900 font-semibold"
+              />
+            </div>
           </div>
 
           <div class="space-y-2 pt-1">
             <div class="flex items-center gap-2">
               <input type="checkbox" id="possuiRedutor" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
               <label for="possuiRedutor" class="text-sm font-medium text-slate-700">
-                Possui direito ao Redutor / Conta Vinculada (3 anos de FGTS)
+                Redutor / Conta Vinculada (3 anos de FGTS)
               </label>
             </div>
             <div class="flex items-center gap-2">
               <input type="checkbox" id="possuiDependente" checked class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
               <label for="possuiDependente" class="text-sm font-medium text-slate-700">
-                Possui dependente (para cálculo de subsídio)
+                Possui dependente (cálculo de subsídio)
               </label>
             </div>
           </div>
@@ -127,15 +146,16 @@
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
           <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
             <i data-lucide="layers" class="w-5 h-5 text-emerald-600"></i>
-            Enquadramento no Município de SP
+            Enquadramento Federal e Municipal (SP)
           </h2>
 
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
               <span class="text-xs uppercase font-bold text-emerald-700 tracking-wider">Minha Casa, Minha Vida</span>
               <div id="res-mcmv" class="text-xl font-extrabold text-emerald-900 mt-1">
                 Aguardando dados...
               </div>
+              <div id="res-mcmv-teto" class="text-xs text-emerald-700 mt-1"></div>
             </div>
 
             <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
@@ -143,7 +163,18 @@
               <div id="res-his" class="text-xl font-extrabold text-blue-900 mt-1">
                 Aguardando dados...
               </div>
+              <div id="res-his-teto" class="text-xs text-blue-700 mt-1"></div>
             </div>
+          </div>
+
+          <!-- Aviso de Compliance SP -->
+          <div id="info-compliance-sp" class="hidden mt-4 p-3 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700 space-y-1">
+            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-blue-600"></i>
+              Regras de Destinação e Aluguel (Decreto 64.244/2025):
+            </div>
+            <p id="res-aluguel-teto"></p>
+            <p class="text-slate-500">Proibida locação de curta temporada (&lt; 90 dias). Obrigatória certidão de renda na compra ou locação.</p>
           </div>
         </div>
 
@@ -171,7 +202,7 @@
             </div>
 
             <div class="flex justify-between items-center py-2 border-b border-slate-100">
-              <span class="text-slate-600">1ª Parcela Estimada:</span>
+              <span class="text-slate-600">1ª Parcela Máxima (30% Renda):</span>
               <span id="res-parcela" class="font-bold text-slate-800">-</span>
             </div>
 
@@ -181,7 +212,7 @@
             </div>
 
             <div class="flex justify-between items-center py-2 border-b border-slate-100">
-              <span class="text-slate-600">Financiamento Máximo (Conforme Tabela):</span>
+              <span class="text-slate-600">Financiamento Máximo (Tabela):</span>
               <span id="res-financiamento" class="font-bold text-blue-700">-</span>
             </div>
 
@@ -192,8 +223,12 @@
             </div>
           </div>
 
-          <div id="alerta-teto" class="text-xs text-red-700 bg-red-50 border border-red-200 p-3 rounded-lg mt-4 hidden">
-            <strong>Atenção:</strong> O valor digitado para o imóvel excede o teto permitido para a sua faixa do MCMV.
+          <div id="alerta-teto-mcmv" class="text-xs text-red-700 bg-red-50 border border-red-200 p-3 rounded-lg mt-4 hidden">
+            <strong>Atenção (MCMV):</strong> O valor do imóvel excede o teto permitido para a sua faixa do Minha Casa, Minha Vida.
+          </div>
+
+          <div id="alerta-teto-his" class="text-xs text-orange-800 bg-orange-50 border border-orange-200 p-3 rounded-lg mt-2 hidden">
+            <strong>Atenção (Prefeitura SP):</strong> O valor do imóvel excede o preço máximo de venda permitido para a categoria <span id="nome-cat-alerta"></span> pelo Decreto 64.895/2026.
           </div>
 
           <div id="aviso-idade" class="text-xs text-amber-800 bg-amber-50 p-3 rounded-lg mt-2 hidden">
@@ -208,11 +243,37 @@
   <script>
     lucide.createIcons();
 
+    // =========================================================================
+    // PARÂMETROS PREFEITURA DE SÃO PAULO (Decreto 64.895/2026)
+    // Atualize aqui em janeiro de 2027 quando sair o novo Salário Mínimo e INCC
+    // =========================================================================
+    const CONFIG_SP = {
+      salarioMinimo: 1621.00,
+      his1: {
+        nome: "HIS-1",
+        rendaFamiliarMax: 4863.00,    // 3 salários mínimos
+        rendaPerCapitaMax: 810.50,    // 0,5 salário mínimo
+        tetoVenda: 276102.20          // INCC 2026
+      },
+      his2: {
+        nome: "HIS-2",
+        rendaFamiliarMax: 9726.00,    // 6 salários mínimos
+        rendaPerCapitaMax: 1621.00,   // 1 salário mínimo
+        tetoVenda: 383636.74          // INCC 2026
+      },
+      hmp: {
+        nome: "HMP",
+        rendaFamiliarMax: 16210.00,   // 10 salários mínimos
+        rendaPerCapitaMax: 2431.50,   // 1,5 salário mínimo
+        tetoVenda: 537672.71          // INCC 2026
+      }
+    };
+
     function formatarMoeda(valor) {
       return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    // Tabela exata linha a linha extraída do PDF com enquadramento de Faixa correto
+    // Tabela de referência MCMV
     const tabelaCredilar = [
       { renda: 1000, finNominal: 56132.57, finRedutor: 59840.81, taxNom: 4.75, taxRed: 4.25, subDep: 55000, subSemDep: 16500, faixa: "Faixa 1" },
       { renda: 1200, finNominal: 68140.82, finRedutor: 72642.35, taxNom: 4.75, taxRed: 4.25, subDep: 55000, subSemDep: 16500, faixa: "Faixa 1" },
@@ -298,11 +359,25 @@
       return tabelaCredilar[tabelaCredilar.length - 1];
     }
 
+    function calcularEnquadramentoSP(renda, moradores) {
+      const rendaPerCapita = renda / Math.max(1, moradores);
+
+      if (renda <= CONFIG_SP.his1.rendaFamiliarMax || rendaPerCapita <= CONFIG_SP.his1.rendaPerCapitaMax) {
+        return { ...CONFIG_SP.his1, restrito: true };
+      } else if (renda <= CONFIG_SP.his2.rendaFamiliarMax || rendaPerCapita <= CONFIG_SP.his2.rendaPerCapitaMax) {
+        return { ...CONFIG_SP.his2, restrito: true };
+      } else if (renda <= CONFIG_SP.hmp.rendaFamiliarMax || rendaPerCapita <= CONFIG_SP.hmp.rendaPerCapitaMax) {
+        return { ...CONFIG_SP.hmp, restrito: true };
+      } else {
+        return { nome: "R2V (Livre)", rendaFamiliarMax: null, tetoVenda: null, restrito: false };
+      }
+    }
+
     function calcular() {
       const valorImovel = parseFloat(document.getElementById('valorImovel').value);
       const renda = parseFloat(document.getElementById('renda').value);
       const idade = parseInt(document.getElementById('idade').value);
-      const sistema = document.getElementById('sistema').value;
+      const moradores = parseInt(document.getElementById('moradores').value) || 1;
       const possuiRedutor = document.getElementById('possuiRedutor').checked;
       const possuiDependente = document.getElementById('possuiDependente').checked;
 
@@ -318,56 +393,47 @@
         return;
       }
 
-      const avisoIdade = document.getElementById('aviso-idade');
-      if (prazoMeses < 420) {
-        avisoIdade.classList.remove('hidden');
-      } else {
-        avisoIdade.classList.add('hidden');
-      }
+      document.getElementById('aviso-idade').classList.toggle('hidden', prazoMeses >= 420);
 
-      // Linha correspondente extraída da Tabela
+      // 2. Enquadramento Federal (MCMV)
       const dadosTabela = interpolarLinha(renda);
-
-      let mcmvFaixa = dadosTabela.faixa;
-      let hisFaixa = "";
+      let mcmvFaixa = renda > 12000 ? "Fora do MCMV (SBPE)" : dadosTabela.faixa;
       let tetoMCMV = 0;
 
       if (mcmvFaixa === "Faixa 1" || mcmvFaixa === "Faixa 2") {
-        hisFaixa = renda <= 2000 ? "HIS 1" : "HIS 2";
         tetoMCMV = 275000;
       } else if (mcmvFaixa === "Faixa 3") {
-        hisFaixa = "HIS 2 / HMP";
         tetoMCMV = 400000;
       } else if (mcmvFaixa === "Faixa 4") {
-        hisFaixa = "HMP";
         tetoMCMV = 600000;
       } else {
-        mcmvFaixa = "Fora do MCMV";
-        hisFaixa = "HMP / SBPE";
-        tetoMCMV = 750000;
+        tetoMCMV = Infinity;
       }
 
+      // 3. Enquadramento Municipal SP (HIS-1, HIS-2, HMP ou R2V)
+      const catSP = calcularEnquadramentoSP(renda, moradores);
+
       const taxaJuros = possuiRedutor ? dadosTabela.taxRed : dadosTabela.taxNom;
-      const subsidio = possuiDependente ? dadosTabela.subDep : dadosTabela.subSemDep;
+      const subsidio = (renda <= 4700) ? (possuiDependente ? dadosTabela.subDep : dadosTabela.subSemDep) : 0;
 
-      // Capacidade de Financiamento baseada estritamente no PDF
+      // Capacidade de Financiamento
       let financiamentoTabela = possuiRedutor ? dadosTabela.finRedutor : dadosTabela.finNominal;
-
-      // Redução proporcional caso o prazo do cliente seja menor por idade
       if (prazoMeses < 420) {
         financiamentoTabela = financiamentoTabela * (prazoMeses / 420);
       }
 
-      // Limite do financiamento de até 80% do valor do imóvel
       const cotaMaximaCaixa = valorImovel * 0.80;
       const financiamentoAprovado = Math.min(financiamentoTabela, cotaMaximaCaixa);
 
-      // Alerta de Teto da Faixa
-      const alertaTeto = document.getElementById('alerta-teto');
-      if (valorImovel > tetoMCMV) {
-        alertaTeto.classList.remove('hidden');
+      // Alertas de Teto
+      document.getElementById('alerta-teto-mcmv').classList.toggle('hidden', valorImovel <= tetoMCMV);
+
+      const alertaTetoHIS = document.getElementById('alerta-teto-his');
+      if (catSP.tetoVenda && valorImovel > catSP.tetoVenda) {
+        document.getElementById('nome-cat-alerta').innerText = catSP.nome;
+        alertaTetoHIS.classList.remove('hidden');
       } else {
-        alertaTeto.classList.add('hidden');
+        alertaTetoHIS.classList.add('hidden');
       }
 
       // Parcela estimada (30% da renda bruta)
@@ -379,7 +445,21 @@
 
       // Exibição nos campos
       document.getElementById('res-mcmv').innerText = mcmvFaixa;
-      document.getElementById('res-his').innerText = hisFaixa;
+      document.getElementById('res-mcmv-teto').innerText = tetoMCMV === Infinity ? "Sem teto MCMV" : `Teto MCMV: ${formatarMoeda(tetoMCMV)}`;
+
+      document.getElementById('res-his').innerText = catSP.nome;
+      document.getElementById('res-his-teto').innerText = catSP.tetoVenda ? `Teto de venda SP: ${formatarMoeda(catSP.tetoVenda)}` : "Sem teto de venda da Prefeitura";
+
+      // Compliance SP (Locação e Short Stay)
+      const infoCompliance = document.getElementById('info-compliance-sp');
+      if (catSP.restrito) {
+        const aluguelMax = catSP.rendaFamiliarMax * 0.30;
+        document.getElementById('res-aluguel-teto').innerHTML = `Teto máximo de aluguel permitido para <strong>${catSP.nome}</strong>: <strong>${formatarMoeda(aluguelMax)}/mês</strong> (30% da renda máxima da categoria).`;
+        infoCompliance.classList.remove('hidden');
+      } else {
+        infoCompliance.classList.add('hidden');
+      }
+
       document.getElementById('res-valor-imovel').innerText = formatarMoeda(valorImovel);
       document.getElementById('res-prazo').innerText = `${prazoMeses} meses (${(prazoMeses/12).toFixed(1)} anos)`;
       document.getElementById('res-juros').innerText = `${taxaJuros.toFixed(2)}% a.a. ${possuiRedutor ? '(C/ Redutor)' : ''}`;
